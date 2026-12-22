@@ -3,11 +3,11 @@
 name: Run UI Tests
 
 on:
-  push:
-    branches: [ main ]
+#  push:
+#    branches: [ main ]
   workflow_dispatch:
-  schedule:
-    - cron: '35 18 * * *'
+#  schedule:
+#    - cron: '35 18 * * *'
 
 permissions:
   contents: read

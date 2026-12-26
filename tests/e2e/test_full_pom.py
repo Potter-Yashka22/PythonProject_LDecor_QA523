@@ -1,10 +1,12 @@
 
 import allure
+import pytest
+
 from pages.main_page import MainPage
 from pages.promo_sale_page import PromoSalePage
 from pages.cart_page import CartPage
 
-
+@pytest.mark.e2e
 @allure.suite("E2E Tests (POM)")
 @allure.feature("Распродажа сантехники AXA и S.D.R.")
 @allure.title("Фильтрация, сортировка и добавление акционного товара в корзину")

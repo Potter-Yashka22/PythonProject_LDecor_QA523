@@ -1,58 +1,52 @@
-import pytest
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-import time
+
+import os
 import allure
-from src.sel import *
+import pytest
+from dotenv import load_dotenv
+from selenium import webdriver
+from selenium.common.exceptions import TimeoutException
+from selenium.webdriver.chrome.options import Options
+
+load_dotenv()
+
+BASE_URL = os.getenv("BASE_URL", "https://ldecor.ru")
 
 
-
-
-@pytest.fixture(scope='module')
-def start():
-    options=Options()
-    options.add_argument('--headless')
+@pytest.fixture(scope="function")
+def driver():
+    options = Options()
+    if os.getenv("HEADLESS", "true").lower()=="true":
+        options.add_argument("--headless-new")
     options.add_argument("--window-size=1920,1080")
-    driver=webdriver.Chrome(options=options)
-    driver.set_page_load_timeout(20)
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+
+    browser = webdriver.Chrome(options=options)
+    browser.set_page_load_timeout(20)
+
     try:
-        driver.get('https://griffonstyle.ru/')
+        browser.get(BASE_URL)
     except TimeoutException:
-        print('Сайт не грузится')
-    yield driver
-    driver.quit()
+        browser.quit()
+        pytest.fail(f"Сайт {BASE_URL} не загрузился за 20 секунд")
+
+    yield browser
+    browser.quit()
+
+
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
     rep = outcome.get_result()
-    if rep.when == 'call' and rep.failed:
-        try:
-            if 'start' in item.fixturenames:
-                web_driver = item.funcargs['start']
-                allure.attach(
-                    web_driver.get_screenshot_as_png(),
-                    name="Screenshot_on_failure",
-                    attachment_type=allure.attachment_type.PNG
-                )
-        except Exception as e:
-            print(f"Не удалось сделать скриншот: {e}")
 
-@pytest.fixture(scope='module')
-def login_akakiy(start):
-    driver=start
-    with allure.step("Авторизация под валидными данными"):
-        toClick(driver,By.CLASS_NAME,"site-head-login")
-        time.sleep(1)
-        toSend(driver,By.ID,"email","aleksacomp@mail.ru")
-        toSend(driver,By.ID,"password","testerQA523")
-        try:
-            toClick(driver, By.XPATH, "//input[@value='Вход']")
-        except Exception:
-            print("Кнопка Вход исчезла во время клика, редирект пошел.")
-        time.sleep(3)
-    return driver
-
-
+    if rep.when in ("setup", "call") and rep.failed:
+        web_driver = item.funcargs.get("driver")
+        if web_driver:
+            allure.attach(
+                web_driver.get_screenshot_as_png(),
+                name="Screenshot_on_failure",
+                attachment_type=allure.attachment_type.PNG,
+            )
 
 
 

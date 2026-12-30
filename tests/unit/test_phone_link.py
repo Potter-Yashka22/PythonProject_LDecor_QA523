@@ -2,23 +2,31 @@
 import pytest
 from src.sel import *
 import allure
-import time
+from pages.main_page import MainPage
 
-@pytest.mark.unit
-@allure.story("Проверка кликабельности номера телефона в шапке сайта")
-def test_phone_link_click(start):
-    driver=start
-    with allure.step("Поиск элемента с номером телефона в шапке"):
-        phone_el=toFind(driver,By.CSS_SELECTOR,"a.site-head-phone")
-        visible_text=phone_el.text
-        print(f"Текст телефона на сайте: '{visible_text}'")
-        assert phone_el.get_attribute("href") is not None, f"Ошибка! У элемента телефона нет атрибута href! "
-    with allure.step("Валидация протокола tel: для вызова приложения"):
-        actual_href=phone_el.get_attribute("href")
-        print(f"Значение атрибута href: '{actual_href}'")
-        assert actual_href.startswith("tel"), f"Ошибка! Протокол tel не найден:{actual_href}"
-        assert "495" in actual_href, f"Ошибка! Код города не найден в href!"
-        assert "127-71-06" in actual_href, f"Ошибка! Хвост номера не найден в href!"
+@allure.feature("Шапка сайта и контакты")
+@allure.title("Открытие модального окна по клику на 'Обратный звонок' в шапке")
+def test_open_callback_form(driver):
+    main_page = MainPage(driver)
+    main_page.click_callback_button()
+    warning_text = main_page.get_callback_warning_text()
+    assert "Форма не актуальна" in warning_text, (
+        f"Ожидалось сообщение 'Форма не актуальна', но получено: '{warning_text}'"
+    )
+
+@pytest.mark.xfail(reason="Баг: в шапке отображается +7 495 127-71-06, а в href указан tel:+74991105468")
+@allure.feature("Шапка сайта и контакты")
+@allure.title("Соответствие отображаемого телефона и ссылки tel: в шапке")
+def test_header_phone_matches_href(driver):
+    main_page = MainPage(driver)
+    visible_text, href = main_page.get_header_phone_info()
+
+    visible_digits = "".join(filter(str.isdigit, visible_text))
+    href_digits = "".join(filter(str.isdigit, href))
+
+    assert visible_digits == href_digits, (
+        f"Номер на экране ({visible_text}) не совпадает со ссылкой ({href})"
+    )
 
 
 

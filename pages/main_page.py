@@ -1,5 +1,3 @@
-
-
 import allure
 from pages.base_page import *
 from selenium.webdriver.common.by import By
@@ -15,11 +13,16 @@ class MainPage(BasePage):
     Basket_Counter=(By.CSS_SELECTOR, ".header-top a[href='/basket/'] .bx-opener")
     Phone_Link=(By.CSS_SELECTOR, ".header-bottom a.header-phone")
 
-    Special_Menu_Link=(By.CSS_SELECTOR, ".header_catalog a[href='/special/']")
-    Catalog_Menu_Link=(By.CSS_SELECTOR, ".header_catalog a[href='/catalog/']")
+    Special_Menu_Link=(By.PARTIAL_LINK_TEXT, "АКЦИИ")
+    Catalog_Menu_Link=(By.CSS_SELECTOR, ".header_catalog_wrapper a[href='/catalog/']")
     Header_Menu_Links=(By.CSS_SELECTOR, ".header_catalog .menu_flex_link a")
     Callback_Button = (By.CSS_SELECTOR, ".header-bottom a.b24-web-form-popup-btn-15")
     Callback_Warning_Text = (By.CSS_SELECTOR, ".b24-form-state.b24-form-warning .b24-form-state-text")
+    PAGE_H1 = (By.TAG_NAME, "h1")
+
+    @allure.step("Получить заголовок H1 страницы")
+    def get_h1_text(self) -> str:
+        return self.get_text(self.PAGE_H1)
 
     @allure.step("Открыть главную страницу LDecor")
     def open_main(self):
@@ -68,19 +71,3 @@ class MainPage(BasePage):
     @allure.step("Получить текст предупреждения в окне обратного звонка")
     def get_callback_warning_text(self) -> str:
         return self.get_text(self.Callback_Warning_Text)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

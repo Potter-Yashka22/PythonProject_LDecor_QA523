@@ -19,13 +19,14 @@ class BasePage:
     @allure.step("Найти элемент: {locator}")
     def find(self, locator, timeout=None):
         wait_time=timeout or self.timeout
-        element=WebDriverWait(self.driver, wait_time).until(
-            EC.visibility_of_element_located(locator)
-        )
+        def _find_visible(driver):
+            for el in driver.find_elements(*locator):
+                if el.is_displayed():
+                    return el
+            return False
+        element=WebDriverWait(self.driver, wait_time).until(_find_visible)
         try:
-            self.driver.execute_script(
-                "arguments[0].scrollIntoView({block: 'center'});", element
-            )
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
         except Exception:
             pass
         return element
@@ -37,10 +38,8 @@ class BasePage:
         )
     @allure.step("Кликнуть по элементу: {locator}")
     def click(self, locator, timeout=20):
-        self.find(locator, timeout)
-        element=WebDriverWait(self.driver, timeout).until(
-            EC.element_to_be_clickable(locator)
-        )
+        element=self.find(locator, timeout)
+        WebDriverWait(self.driver, timeout).until(EC.element_to_be_clickable(element))
         element.click()
         return element
     @allure.step("Ввести текст '{text}' в элемент: {locator}")
